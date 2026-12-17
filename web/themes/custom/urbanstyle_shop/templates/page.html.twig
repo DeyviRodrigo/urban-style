@@ -1,6 +1,15 @@
 <div class="store-notice">Recojo gratis en tienda Â· EnvÃ­o a domicilio por S/ 12.00</div>
 <header class="site-header">
   <div class="site-header__inner shell">
+    <button type="button" class="menu-open" aria-label="Abrir menú" aria-haspopup="dialog" aria-controls="store-menu">
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h20M2 12h20M2 19h20" stroke="currentColor" stroke-width="2"/></svg>
+    </button>
+    <dialog id="store-menu" aria-labelledby="menu-title">
+      <div class="menu-heading">
+        <strong id="menu-title">Menú</strong>
+        <button type="button" class="menu-close" aria-label="Cerrar menú" autofocus>×</button>
+      </div>
+    </dialog>
     <a class="wordmark" href="{{ path('<front>') }}">URBAN<span>STYLE</span></a>
     <nav class="site-nav" aria-label="NavegaciÃ³n principal">
       <a href="{{ path('urbanstyle.catalog', {}, {'fragment': 'catalogo'}) }}">CatÃ¡logo</a>

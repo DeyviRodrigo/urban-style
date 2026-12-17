@@ -2,3 +2,5 @@ storefront:
   css:
     theme:
       css/store.css: {}
+  js:
+    menu.js: {}
