@@ -1,0 +1,9 @@
+name: UrbanStyle catálogo
+type: module
+description: Portada y filtros del catálogo de UrbanStyle.
+core_version_requirement: ^11
+package: UrbanStyle
+dependencies:
+  - commerce:commerce_product
+  - drupal:image
+  - drupal:options

@@ -1,0 +1,10 @@
+name: UrbanStyle
+type: theme
+base theme: false
+description: Tema adaptable para la tienda UrbanStyle.
+core_version_requirement: ^11
+libraries:
+  - urbanstyle_shop/storefront
+regions:
+  heading: Título
+  content: Contenido

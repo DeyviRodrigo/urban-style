@@ -1,0 +1,43 @@
+<header class="site-header">
+  <div class="site-header__inner shell">
+    <a class="wordmark" href="{{ path('<front>') }}">URBAN<span>STYLE</span></a>
+    <nav class="site-nav" aria-label="Navegación principal">
+      <a href="{{ path('urbanstyle.catalog', {}, {'fragment': 'catalogo'}) }}">Catálogo</a>
+      <a href="{{ path('urbanstyle.catalog', {}, {'fragment': 'como-comprar'}) }}">Cómo comprar</a>
+      {% if logged_in %}
+        {{ store_orders_link }}
+        <a href="{{ path('user.page') }}">Mi cuenta</a>
+        <a href="{{ path('user.logout') }}">Salir</a>
+        {{ store_admin_link }}
+      {% else %}
+        <a href="{{ path('user.login') }}">Iniciar sesión</a>
+        <a href="{{ path('user.register') }}">Crear cuenta</a>
+      {% endif %}
+    </nav>
+    <a class="cart-link" href="{{ path('commerce_cart.page') }}"><span class="bag-icon" aria-hidden="true"></span> Carrito</a>
+  </div>
+</header>
+<main id="main-content" tabindex="-1" class="{{ is_catalog ? 'storefront' : 'shell inner-page' }}{{ is_login or is_registration ? ' signin-page' : '' }}">
+  {% if not is_catalog and not is_product %}{{ page.heading }}{% endif %}
+  {% if is_login %}<p class="signin-intro">Ingresa para consultar tus pedidos y usar el chat. <a href="{{ path('user.register') }}">Crear cuenta</a></p>{% endif %}
+  {{ page.content }}
+</main>
+<footer class="site-footer">
+  <div class="shell site-footer__inner">
+    <a class="wordmark" href="{{ path('<front>') }}">URBAN<span>STYLE</span></a>
+    <nav aria-label="Enlaces al pie">
+      <a href="{{ path('urbanstyle.catalog', {}, {'fragment': 'catalogo'}) }}">Catálogo</a>
+      <a href="{{ path('urbanstyle.catalog', {}, {'fragment': 'como-comprar'}) }}">Cómo comprar</a>
+      <a href="{{ path('commerce_cart.page') }}">Carrito</a>
+    </nav>
+    <p>Perú · Precios en soles (PEN)</p>
+  </div>
+</footer>
+
+
+
+
+{% if logged_in and not is_login %}
+  {% include '@urbanstyle_shop/urbanstyle-chat.html.twig' %}
+{% endif %}
+

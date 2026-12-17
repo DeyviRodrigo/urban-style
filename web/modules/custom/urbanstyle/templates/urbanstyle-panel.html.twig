@@ -1,0 +1,17 @@
+<div class="urbanstyle-panel">
+  <div class="urbanstyle-panel__actions">
+    {% if add_product %}<a class="button button--primary" href="{{ add_product }}">Agregar producto</a>{% endif %}
+    <a class="button" href="{{ storefront }}">Ver tienda</a>
+  </div>
+  {% if cards %}
+    <div class="urbanstyle-panel__grid">
+      {% for card in cards %}
+        <section class="urbanstyle-panel__card">
+          <h2><a href="{{ card.url }}">{{ card.title }}</a></h2>
+          <p>{{ card.description }}</p>
+        </section>
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>
+

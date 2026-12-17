@@ -1,0 +1,50 @@
+.urbanstyle-panel {
+  max-width: 74rem;
+}
+
+.urbanstyle-panel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  margin-block: .25rem 1.5rem;
+}
+
+.urbanstyle-panel__actions .button {
+  margin: 0;
+}
+
+.urbanstyle-panel__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1rem;
+}
+
+.urbanstyle-panel__card {
+  position: relative;
+  min-width: 0;
+  padding: 1.25rem;
+  background: #fff;
+  border: 1px solid #d4d4d8;
+  border-radius: .5rem;
+}
+
+.urbanstyle-panel__card:focus-within,
+.urbanstyle-panel__card:hover {
+  border-color: #003ecc;
+}
+
+.urbanstyle-panel__card h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.urbanstyle-panel__card p {
+  margin: .55rem 0 0;
+  color: #42434a;
+}
+
+.urbanstyle-panel__card a::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}

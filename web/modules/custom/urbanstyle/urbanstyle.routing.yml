@@ -1,0 +1,30 @@
+urbanstyle.catalog:
+  path: /tienda
+  defaults:
+    _controller: '\Drupal\urbanstyle\Controller\CatalogController::show'
+    _title: 'Ropa y zapatillas'
+  requirements:
+    _permission: 'access content'
+
+
+urbanstyle.panel:
+  path: /panel
+  defaults:
+    _controller: '\Drupal\urbanstyle\Controller\PanelController::show'
+    _title: 'Panel de UrbanStyle'
+  requirements:
+    _custom_access: '\Drupal\urbanstyle\Controller\PanelController::access'
+  options:
+    _admin_route: true
+    no_cache: true
+
+urbanstyle.chat:
+  path: /ayuda/chat/mensaje
+  defaults:
+    _controller: '\Drupal\urbanstyle\Controller\ChatController::send'
+  requirements:
+    _user_is_logged_in: 'TRUE'
+    _csrf_request_header_token: 'TRUE'
+  methods: [POST]
+  options:
+    no_cache: true

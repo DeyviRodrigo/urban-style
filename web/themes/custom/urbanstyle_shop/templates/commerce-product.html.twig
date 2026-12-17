@@ -1,0 +1,19 @@
+{{ title_prefix }}
+{{ title_suffix }}
+<article{{ attributes.addClass('product-detail') }}>
+  <nav class="product-crumb" aria-label="Ubicación">
+    <a href="{{ path('urbanstyle.catalog', {}, {'fragment': 'catalogo'}) }}">‹ Volver al catálogo</a>
+  </nav>
+  <div class="product-detail__grid">
+    <div class="product-detail__media">{{ product.field_us_image }}</div>
+    <div class="product-detail__content">
+      {{ product.field_us_category }}
+      <h1>{{ product_entity.label }}</h1>
+      <div class="detail-price">{{ product.variation_price }}</div>
+      {{ product.body }}
+      <div class="product-buy">{{ product.variations }}</div>
+      <p class="detail-note">Consulta la disponibilidad de la talla elegida.</p>
+    </div>
+  </div>
+</article>
+

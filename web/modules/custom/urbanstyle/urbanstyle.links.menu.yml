@@ -1,0 +1,5 @@
+urbanstyle.panel:
+  title: 'Panel de UrbanStyle'
+  route_name: urbanstyle.panel
+  parent: commerce.admin_commerce
+  weight: -20

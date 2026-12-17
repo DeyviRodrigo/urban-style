@@ -1,0 +1,48 @@
+<?php
+
+/**
+ * Implements hook_theme().
+ */
+function urbanstyle_theme(): array {
+  return [
+    'urbanstyle_panel' => [
+      'variables' => ['cards' => [], 'storefront' => '', 'add_product' => ''],
+      'template' => 'urbanstyle-panel',
+    ],
+    'urbanstyle_catalog' => [
+      'variables' => [
+        'products' => [],
+        'categories' => [],
+        'category' => '',
+        'search' => '',
+        'sort' => '',
+        'sort_options' => [],
+        'catalog_url' => '',
+        'hero_image' => '',
+      ],
+      'template' => 'urbanstyle-catalog',
+    ],
+  ];
+}
+
+/**
+ * Implements hook_form_BASE_FORM_ID_alter() for the checkout flow.
+ */
+function urbanstyle_form_commerce_checkout_flow_alter(array &$form): void {
+  $form['#attached']['library'][] = 'urbanstyle/checkout';
+}
+
+
+/**
+ * Removes the installation profile notice from the administration toolbar.
+ */
+function urbanstyle_toolbar_alter(array &$items): void {
+  unset($items['experimental-profile-warning']);
+}
+
+/**
+ * Removes the installation profile notice from the administration navigation.
+ */
+function urbanstyle_navigation_content_top_alter(array &$items): void {
+  unset($items['experimental-profile-warning']);
+}

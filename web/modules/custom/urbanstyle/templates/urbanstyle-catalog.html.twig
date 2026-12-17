@@ -1,0 +1,62 @@
+<section class="hero shell" aria-labelledby="hero-title">
+  <div class="hero__body">
+    <p class="kicker">Ropa &amp; zapatillas</p>
+    <h1 id="hero-title">Viste<br>la ciudad<span>.</span></h1>
+    <p>Casacas, camisas y zapatillas para armar tu estilo de todos los días.</p>
+    <a class="action action--dark" href="#catalogo">Explorar catálogo <span aria-hidden="true">↗</span></a>
+  </div>
+  <div class="hero__image"><img src="{{ hero_image }}" alt="Casaca color arena de la colección UrbanStyle" fetchpriority="high" width="389" height="500"></div>
+</section>
+<section id="catalogo" class="catalog shell" aria-labelledby="catalog-title">
+  <div class="catalog__header">
+    <h2 id="catalog-title">El catálogo</h2>
+    <p>{{ products|length }} {{ products|length == 1 ? 'producto' : 'productos' }}</p>
+  </div>
+  <div class="catalog__controls">
+    <nav class="filters" aria-label="Categorías del catálogo">
+      {% for item in categories %}
+        <a href="{{ item.url }}"{% if item.selected %} aria-current="true"{% endif %}>{{ item.label }}</a>
+      {% endfor %}
+    </nav>
+    <form class="search" action="{{ catalog_url }}" method="get" role="search">
+      {% if category %}<input type="hidden" name="categoria" value="{{ category }}">{% endif %}
+      <label class="sr-only" for="catalog-query">Buscar productos</label>
+      <input type="search" id="catalog-query" name="q" value="{{ search }}" placeholder="Buscar productos" maxlength="80">
+      <label class="sr-only" for="catalog-order">Ordenar por</label>
+      <select id="catalog-order" name="orden">
+        {% for key, label in sort_options %}<option value="{{ key }}"{% if key == sort %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+      <button type="submit" class="action">Aplicar</button>
+    </form>
+  </div>
+  {% if products %}
+    <div class="product-grid">
+      {% for item in products %}
+        <article class="product-card">
+          <a href="{{ item.url }}" class="product-card__link">
+            <div class="product-card__image">
+              {% if item.image %}<img src="{{ item.image }}" alt="" loading="{{ loop.index > 4 ? 'lazy' : 'eager' }}" decoding="async">{% endif %}
+            </div>
+            <div class="product-card__body">
+              <p class="kicker">{{ item.category }}</p>
+              <h3>{{ item.title }}</h3>
+              <p class="product-card__price">{{ item.price }}</p>
+              <span class="product-card__arrow" aria-hidden="true">↗</span>
+            </div>
+          </a>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="empty">No encontramos productos con esos filtros. <a href="{{ catalog_url }}">Ver todo el catálogo</a>.</p>
+  {% endif %}
+</section>
+<section id="como-comprar" class="checkout-guide">
+  <div class="shell checkout-guide__inner">
+    <div><h2>Cómo comprar</h2></div>
+    <div><h3>Elige tu talla</h3><p>Selecciona una variante y agrégala al carrito.</p></div>
+    <div><h3>Entrega o recojo</h3><p>Elige entrega coordinada o recojo.</p></div>
+    <div><h3>Pago manual</h3><p>Elige Yape, Plin o transferencia. El pago queda pendiente de confirmación.</p></div>
+  </div>
+</section>
+

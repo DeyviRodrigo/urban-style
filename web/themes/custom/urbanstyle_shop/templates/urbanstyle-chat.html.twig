@@ -1,0 +1,22 @@
+{{ attach_library('urbanstyle/chat') }}
+<div class="urban-chat" data-urbanstyle-chat data-endpoint="{{ path('urbanstyle.chat') }}" data-token-endpoint="{{ path('system.csrftoken') }}">
+  <button class="urban-chat__launch" type="button" aria-controls="urbanstyle-chat-panel" aria-expanded="false">
+    <span class="urban-chat__icon" aria-hidden="true"></span> Chat de ayuda
+  </button>
+  <section id="urbanstyle-chat-panel" class="urban-chat__panel" aria-labelledby="urbanstyle-chat-title" hidden>
+    <div class="urban-chat__header">
+      <h2 id="urbanstyle-chat-title">Chat de UrbanStyle</h2>
+      <button class="urban-chat__close" type="button">Cerrar</button>
+    </div>
+    <div class="urban-chat__messages" role="log" aria-label="Conversación con UrbanStyle" aria-live="polite">
+      <p class="urban-chat__message">Hola. Puedo ayudarte con tu pedido, tallas, entregas y compras.</p>
+    </div>
+    <button class="urban-chat__quick" type="button" data-order-question>Consultar mi último pedido</button>
+    <p class="urban-chat__status" role="status"></p>
+    <form class="urban-chat__form">
+      <label class="sr-only" for="urbanstyle-chat-input">Tu mensaje</label>
+      <input id="urbanstyle-chat-input" maxlength="650" placeholder="Escribe tu consulta" autocomplete="off" required>
+      <button class="urban-chat__send" type="submit">Enviar</button>
+    </form>
+  </section>
+</div>

@@ -1,0 +1,4 @@
+storefront:
+  css:
+    theme:
+      css/store.css: {}

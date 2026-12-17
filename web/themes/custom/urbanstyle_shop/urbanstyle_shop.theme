@@ -1,0 +1,28 @@
+<?php
+
+/**
+ * Implements hook_preprocess_page().
+ */
+function urbanstyle_shop_preprocess_page(array &$variables): void {
+  $route = \Drupal::routeMatch()->getRouteName();
+  $variables['is_catalog'] = $route === 'urbanstyle.catalog';
+  $variables['is_login'] = $route === 'user.login';
+  $variables['is_registration'] = $route === 'user.register';
+  $variables['is_product'] = $route === 'entity.commerce_product.canonical';
+  $account = \Drupal::currentUser();
+  $variables['store_orders_link'] = [
+    '#type' => 'link',
+    '#title' => t('Mis pedidos'),
+    '#url' => \Drupal\Core\Url::fromRoute('view.commerce_user_orders.order_page', ['user' => $account->id()]),
+    '#access' => \Drupal\Core\Access\AccessResult::allowedIf($account->isAuthenticated())->cachePerUser(),
+    '#cache' => ['contexts' => ['user']],
+  ];
+  $variables['store_admin_link'] = [
+    '#type' => 'link',
+    '#title' => t('Administrar tienda'),
+    '#url' => \Drupal\Core\Url::fromRoute('urbanstyle.panel'),
+    '#options' => ['attributes' => ['class' => ['admin-link']]],
+    '#access' => \Drupal\Core\Access\AccessResult::allowedIfHasPermission($account, 'access commerce administration pages'),
+  ];
+}
+

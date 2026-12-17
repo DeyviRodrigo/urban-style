@@ -1,0 +1,22 @@
+checkout:
+  js:
+    js/checkout.js: {}
+  dependencies:
+    - core/drupal
+    - core/jquery
+    - core/once
+
+panel:
+  css:
+    theme:
+      css/panel.css: {}
+
+chat:
+  css:
+    theme:
+      css/chat.css: {}
+  js:
+    js/chat.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
