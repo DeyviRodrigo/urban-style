@@ -1,0 +1,5 @@
+services:
+  urbanstyle_stock.checker:
+    class: Drupal\urbanstyle_stock\Checker
+    tags:
+      - { name: commerce_order.availability_checker, priority: 100 }

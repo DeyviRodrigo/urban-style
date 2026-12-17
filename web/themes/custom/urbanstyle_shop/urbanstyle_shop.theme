@@ -26,3 +26,31 @@ function urbanstyle_shop_preprocess_page(array &$variables): void {
   ];
 }
 
+
+/**
+ * Implements hook_preprocess_views_view_table().
+ */
+function urbanstyle_shop_preprocess_views_view_table(array &$variables): void {
+  $id = $variables['view']->id();
+  if (!in_array($id, ['commerce_cart_form', 'commerce_user_orders', 'commerce_checkout_order_summary'], TRUE)) {
+    return;
+  }
+
+  // Keep the translated Views headings available when rows stack on narrow screens.
+  $variables['attributes']['data-order-table'] = $id;
+  foreach ($variables['rows'] as $row) {
+    foreach ($row['columns'] as $key => $column) {
+      $column['attributes']->setAttribute('data-column', $key);
+      if (!empty($variables['header'][$key]['content'])) {
+        $column['attributes']->setAttribute('data-label', strip_tags((string) $variables['header'][$key]['content']));
+      }
+    }
+  }
+}
+
+function urbanstyle_shop_preprocess_commerce_product(array &$variables): void {
+  $variation = $variables['product_entity']->getDefaultVariation();
+  if ($variation) {
+    $variables['offer'] = \Drupal\urbanstyle\Offer::details($variation);
+  }
+}

@@ -1,0 +1,3 @@
+.us-stock{display:flex;flex-wrap:wrap;gap:7px;margin:18px 0;font-size:14px}
+.us-stock strong{width:100%;margin-bottom:3px}
+.us-stock span{padding:6px 10px;border-radius:6px;background:#eef4f2;color:#173f35;white-space:nowrap}

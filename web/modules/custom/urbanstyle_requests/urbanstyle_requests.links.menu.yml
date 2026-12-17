@@ -1,0 +1,5 @@
+urbanstyle_requests.list:
+  title: Solicitudes de clientes
+  route_name: urbanstyle_requests.list
+  parent: commerce.admin_commerce
+  weight: 5

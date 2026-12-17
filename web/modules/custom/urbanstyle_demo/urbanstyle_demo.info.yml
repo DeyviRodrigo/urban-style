@@ -1,0 +1,7 @@
+name: UrbanStyle Pagos de prueba
+type: module
+core_version_requirement: ^11
+package: UrbanStyle
+dependencies:
+  - commerce:commerce_payment
+  - commerce:commerce_checkout

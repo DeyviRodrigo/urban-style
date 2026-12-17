@@ -1,0 +1,15 @@
+langcode: es
+status: true
+dependencies:
+  module:
+    - urbanstyle_demo
+id: demo_tarjeta
+label: 'Tarjeta'
+weight: -5
+plugin: urbanstyle_demo
+configuration:
+  display_label: 'Tarjeta'
+  mode: test
+  collect_billing_information: false
+conditions: {}
+conditionOperator: AND

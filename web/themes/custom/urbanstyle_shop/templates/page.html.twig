@@ -1,8 +1,10 @@
+<div class="store-notice">Recojo gratis en tienda · Envío a domicilio por S/ 12.00</div>
 <header class="site-header">
   <div class="site-header__inner shell">
     <a class="wordmark" href="{{ path('<front>') }}">URBAN<span>STYLE</span></a>
     <nav class="site-nav" aria-label="Navegación principal">
       <a href="{{ path('urbanstyle.catalog', {}, {'fragment': 'catalogo'}) }}">Catálogo</a>
+      <a class="sale-link" href="{{ path('urbanstyle.catalog', {}, {'query': {'categoria': 'descuentos'}, 'fragment': 'catalogo'}) }}">Descuentos</a>
       <a href="{{ path('urbanstyle.catalog', {}, {'fragment': 'como-comprar'}) }}">Cómo comprar</a>
       {% if logged_in %}
         {{ store_orders_link }}
@@ -14,12 +16,17 @@
         <a href="{{ path('user.register') }}">Crear cuenta</a>
       {% endif %}
     </nav>
-    <a class="cart-link" href="{{ path('commerce_cart.page') }}"><span class="bag-icon" aria-hidden="true"></span> Carrito</a>
+    <div class="site-tools">
+      <a class="cart-link" href="{{ path('commerce_cart.page') }}"><span class="bag-icon" aria-hidden="true"></span> Carrito</a>
+      {% if logged_in and not is_login %}
+        {% include '@urbanstyle_shop/urbanstyle-chat.html.twig' %}
+      {% endif %}
+    </div>
   </div>
 </header>
 <main id="main-content" tabindex="-1" class="{{ is_catalog ? 'storefront' : 'shell inner-page' }}{{ is_login or is_registration ? ' signin-page' : '' }}">
   {% if not is_catalog and not is_product %}{{ page.heading }}{% endif %}
-  {% if is_login %}<p class="signin-intro">Ingresa para consultar tus pedidos y usar el chat. <a href="{{ path('user.register') }}">Crear cuenta</a></p>{% endif %}
+  {% if is_login %}<p class="signin-intro">Inicia sesión para comprar, consultar tus pedidos y usar el chat. <a href="{{ path('user.register') }}">Crear cuenta</a></p>{% endif %}
   {{ page.content }}
 </main>
 <footer class="site-footer">
@@ -27,17 +34,13 @@
     <a class="wordmark" href="{{ path('<front>') }}">URBAN<span>STYLE</span></a>
     <nav aria-label="Enlaces al pie">
       <a href="{{ path('urbanstyle.catalog', {}, {'fragment': 'catalogo'}) }}">Catálogo</a>
+      <a class="sale-link" href="{{ path('urbanstyle.catalog', {}, {'query': {'categoria': 'descuentos'}, 'fragment': 'catalogo'}) }}">Descuentos</a>
       <a href="{{ path('urbanstyle.catalog', {}, {'fragment': 'como-comprar'}) }}">Cómo comprar</a>
       <a href="{{ path('commerce_cart.page') }}">Carrito</a>
+      <a href="{{ path('urbanstyle.catalog', {}, {'fragment': 'ayuda'}) }}">Tallas, entrega y cambios</a>
+      <a href="{{ path('urbanstyle.catalog', {}, {'fragment': 'privacidad'}) }}">Privacidad</a>
+      <a href="{{ path('urbanstyle.catalog', {}, {'fragment': 'contacto'}) }}">Contacto</a>
     </nav>
     <p>Perú · Precios en soles (PEN)</p>
   </div>
 </footer>
-
-
-
-
-{% if logged_in and not is_login %}
-  {% include '@urbanstyle_shop/urbanstyle-chat.html.twig' %}
-{% endif %}
-

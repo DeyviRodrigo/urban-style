@@ -14,6 +14,7 @@ final class CatalogController extends ControllerBase {
 
   public function show(Request $request): array {
     $categories = [
+      'descuentos' => 'Descuentos',
       'casacas' => 'Casacas',
       'camisas' => 'Camisas',
       'pantalones' => 'Pantalones',
@@ -37,7 +38,7 @@ final class CatalogController extends ControllerBase {
       ->condition('status', 1)
       ->exists('field_us_category')
       ->sort('product_id');
-    if ($category !== '') {
+    if ($category !== '' && $category !== 'descuentos') {
       $query->condition('field_us_category', $category);
     }
     if ($search !== '') {
@@ -66,6 +67,10 @@ final class CatalogController extends ControllerBase {
       $image = $product->get('field_us_image')->first();
       $file = $image?->entity;
       $price = $variation->getPrice();
+      $offer = \Drupal\urbanstyle\Offer::details($variation);
+      if ($category === 'descuentos' && !$offer) {
+        continue;
+      }
       $link = $product->toUrl()->toString(TRUE);
       $cache->addCacheableDependency($link);
       if ($file) {
@@ -77,6 +82,7 @@ final class CatalogController extends ControllerBase {
         'image' => $file ? $fileUrls->generateString($file->getFileUri()) : '',
         'alt' => $image?->alt ?? '',
         'price' => $currencyFormatter->format($price->getNumber(), $price->getCurrencyCode()),
+        'offer' => $offer,
         'amount' => $price->getNumber(),
         'url' => $link->getGeneratedUrl(),
       ];

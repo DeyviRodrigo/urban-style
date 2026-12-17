@@ -1,0 +1,33 @@
+urbanstyle_requests.customer:
+  path: /mis-pedidos/{commerce_order}/solicitudes
+  defaults:
+    _form: '\Drupal\urbanstyle_requests\Form\Customer'
+    _title: Devoluciones y reembolsos
+  requirements:
+    _custom_access: '\Drupal\urbanstyle_requests\Cases::owner'
+  options:
+    no_cache: true
+    parameters:
+      commerce_order:
+        type: entity:commerce_order
+
+urbanstyle_requests.list:
+  path: /admin/commerce/solicitudes
+  defaults:
+    _controller: '\Drupal\urbanstyle_requests\Cases::listing'
+    _title: Solicitudes de clientes
+  requirements:
+    _permission: 'administer commerce_payment'
+  options:
+    no_cache: true
+
+urbanstyle_requests.review:
+  path: /admin/commerce/solicitudes/{number}
+  defaults:
+    _form: '\Drupal\urbanstyle_requests\Form\Review'
+    _title: Revisar solicitud
+  requirements:
+    _permission: 'administer commerce_payment'
+    number: '\d+'
+  options:
+    no_cache: true

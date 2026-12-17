@@ -1,6 +1,6 @@
 <section class="hero shell" aria-labelledby="hero-title">
   <div class="hero__body">
-    <p class="kicker">Ropa &amp; zapatillas</p>
+    <p class="kicker">Ropa y calzado para hombre</p>
     <h1 id="hero-title">Viste<br>la ciudad<span>.</span></h1>
     <p>Casacas, camisas y zapatillas para armar tu estilo de todos los días.</p>
     <a class="action action--dark" href="#catalogo">Explorar catálogo <span aria-hidden="true">↗</span></a>
@@ -9,7 +9,7 @@
 </section>
 <section id="catalogo" class="catalog shell" aria-labelledby="catalog-title">
   <div class="catalog__header">
-    <h2 id="catalog-title">El catálogo</h2>
+    <h2 id="catalog-title">{{ category == 'descuentos' ? 'Descuentos' : 'El catálogo' }}</h2>
     <p>{{ products|length }} {{ products|length == 1 ? 'producto' : 'productos' }}</p>
   </div>
   <div class="catalog__controls">
@@ -35,12 +35,13 @@
         <article class="product-card">
           <a href="{{ item.url }}" class="product-card__link">
             <div class="product-card__image">
+              {% if item.offer %}<span class="sale-tag">−{{ item.offer.porcentaje }}%</span>{% endif %}
               {% if item.image %}<img src="{{ item.image }}" alt="" loading="{{ loop.index > 4 ? 'lazy' : 'eager' }}" decoding="async">{% endif %}
             </div>
             <div class="product-card__body">
               <p class="kicker">{{ item.category }}</p>
               <h3>{{ item.title }}</h3>
-              <p class="product-card__price">{{ item.price }}</p>
+              <p class="product-card__price">{{ item.price }}{% if item.offer %} <del class="sale-list" aria-label="Precio de lista">{{ item.offer.precio_lista }}</del>{% endif %}</p>
               <span class="product-card__arrow" aria-hidden="true">↗</span>
             </div>
           </a>
@@ -54,9 +55,60 @@
 <section id="como-comprar" class="checkout-guide">
   <div class="shell checkout-guide__inner">
     <div><h2>Cómo comprar</h2></div>
-    <div><h3>Elige tu talla</h3><p>Selecciona una variante y agrégala al carrito.</p></div>
-    <div><h3>Entrega o recojo</h3><p>Elige entrega coordinada o recojo.</p></div>
-    <div><h3>Pago manual</h3><p>Elige Yape, Plin o transferencia. El pago queda pendiente de confirmación.</p></div>
+    <div><h3>Elige tu talla</h3><p>Agrega tu talla al carrito. Inicia sesión o crea tu cuenta para continuar.</p></div>
+    <div><h3>Entrega o recojo</h3><p>El recojo es gratuito. La entrega cuesta S/ 12.00. Revisa el total antes de confirmar.</p></div>
+    <div><h3>Medios de pago</h3><p>Elige tarjeta, Yape o depósito. Revisa los datos de tu pedido y confirma la compra.</p></div>
   </div>
 </section>
 
+<section class="shell store-help" id="ayuda" aria-labelledby="help-title">
+  <h2 id="help-title">Ayuda para tu compra</h2>
+  <details id="tallas" open><summary>Guía de tallas</summary>
+    <p>Para camisas y casacas, mide el contorno del pecho por la parte más ancha. Para pantalones, mide la cintura a la altura de la pretina. Las prendas van de S a XL.</p>
+    <p>Para zapatillas, mide ambos pies desde el talón hasta el dedo más largo y toma la medida mayor en centímetros. Los modelos van del 36 al 42. La equivalencia varía según la marca. Consulta tu modelo y talla en el chat.</p>
+  </details>
+  <details id="entrega" open><summary>Entrega y recojo</summary>
+    <p>Puedes recoger tu pedido gratis en tienda o elegir entrega a domicilio por S/ 12.00. Selecciona la opción que prefieras al finalizar la compra.</p>
+  </details>
+  <details id="cambios" open><summary>Cambios y devoluciones</summary>
+    <p>Antes de confirmar, vuelve al carrito, elimina la talla anterior y agrega la nueva. Si ya confirmaste la compra, busca el número en Mis pedidos y contáctanos para consultar sobre cambios o devoluciones.</p>
+  </details>
+  <details id="privacidad" open><summary>Privacidad</summary>
+    <p>La tienda guarda tu cuenta y tus pedidos para que puedas consultar el historial. Evita compartir contraseñas, números de tarjeta o datos personales en el chat.</p>
+  </details>
+  <div id="contacto">
+    <h3 class="kicker">Contacto</h3>
+    <p class="contact-title">¿Cómo prefieres hablar con nosotros?</p>
+    <div class="contact-grid">
+      <a class="contact-card contact-card--whatsapp" href="https://wa.me/51942353264">
+        <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M4 16.7A9.5 9.5 0 1 1 7.3 20L2 22z M8 7l1.5-.2 1.3 3-1.2 1.3a8 8 0 0 0 3.6 3.5l1.2-1.3 3 1.4-.2 1.6q-.6 1.6-3 1C10 16.1 6.8 12.4 6.8 9.2Q6.8 7.8 8 7Z"/>
+        </svg>
+        <span><strong>WhatsApp</strong>942 353 264</span>
+        <span aria-hidden="true">↗</span>
+      </a>
+      <a class="contact-card" href="tel:+51942353264">
+        <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M6 3h2l2 5-2.4 2.4a15 15 0 0 0 6 6L16 14l5 2v2a3 3 0 0 1-3 3C10 20.5 3.5 14 3 6a3 3 0 0 1 3-3Z"/>
+        </svg>
+        <span><strong>Celular</strong>942 353 264</span>
+        <span aria-hidden="true">↗</span>
+      </a>
+      <a class="contact-card" href="sms:+51942353264">
+        <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M6 4h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H9l-6 4V7a3 3 0 0 1 3-3Z M8 9h8M8 13h5"/>
+        </svg>
+        <span><strong>SMS</strong>942 353 264</span>
+        <span aria-hidden="true">↗</span>
+      </a>
+      <a class="contact-card" href="mailto:2022107010.est@unaj.edu.pe">
+        <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M5 5h14q2 0 2 2v10q0 2-2 2H5q-2 0-2-2V7q0-2 2-2Z M3 7l9 6 9-6"/>
+        </svg>
+        <span><strong>Correo</strong>2022107010.est@unaj.edu.pe</span>
+        <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+    <p class="contact-note">Si ya iniciaste sesión, también puedes consultar tallas, precios y pedidos en el chat de ayuda.</p>
+  </div>
+</section>

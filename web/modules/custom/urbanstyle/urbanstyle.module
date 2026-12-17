@@ -30,6 +30,19 @@ function urbanstyle_theme(): array {
  */
 function urbanstyle_form_commerce_checkout_flow_alter(array &$form): void {
   $form['#attached']['library'][] = 'urbanstyle/checkout';
+  if (($form['#step_id'] ?? '') === 'login') {
+    $form['signup'] = [
+      '#type' => 'link',
+      '#title' => t('¿Primera compra? Crea tu cuenta para continuar'),
+      '#url' => \Drupal\Core\Url::fromRoute('user.register', [], ['query' => ['destination' => \Drupal\Core\Url::fromRoute('commerce_cart.page')->toString()]]),
+      '#weight' => -100,
+      '#attributes' => ['class' => ['action']],
+    ];
+  }
+  if (isset($form['shipping_information'])) {
+    $form['shipping_information']['#title'] = t('Datos de entrega o recojo');
+    $form['shipping_information']['#description'] = t('Si eliges recojo en tienda, la dirección se usará solo para facturación.');
+  }
 }
 
 
@@ -45,4 +58,17 @@ function urbanstyle_toolbar_alter(array &$items): void {
  */
 function urbanstyle_navigation_content_top_alter(array &$items): void {
   unset($items['experimental-profile-warning']);
+}
+
+/**
+ * Simplify the customer registration form.
+ */
+function urbanstyle_form_user_register_form_alter(array &$form): void {
+  if (\Drupal::currentUser()->isAuthenticated()) {
+    return;
+  }
+  unset($form['user_picture']);
+  $form['account']['mail']['#description'] = t('Este correo quedará asociado a tu cuenta.');
+  $form['account']['name']['#description'] = t('Usarás este nombre para iniciar sesión.');
+  $form['account']['pass']['#description'] = t('Repite tu contraseña para confirmarla.');
 }

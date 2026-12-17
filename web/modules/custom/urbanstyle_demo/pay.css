@@ -1,0 +1,9 @@
+.us-demo{background:#fff;border:1px solid #cbd5df;border-radius:18px;overflow:hidden;margin:20px 0;color:#172335;max-width:720px}
+.us-demo header{background:#142639;color:white;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px;flex-wrap:wrap}
+.us-demo header small{color:#9ee4d7;letter-spacing:.1em;font-size:12px;font-weight:700}
+.us-demo header h2,.us-demo header strong{font-size:24px;color:white;margin:4px 0;letter-spacing:normal}
+.us-demo p,.us-demo footer{padding:14px 20px;margin:0;font-size:14px;line-height:1.5;background:#eff8f6}
+.us-demo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:16px;padding:20px}
+.us-demo-grid div{font-weight:600;font-size:14px;min-width:0}
+.us-demo-grid b{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:12px;border:1px solid #bac7d2;border-radius:8px;color:#142639;background:white;font-size:16px;overflow-wrap:anywhere}
+.us-demo footer{background:#f5f7fa;overflow-wrap:anywhere}

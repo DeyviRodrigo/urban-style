@@ -179,3 +179,26 @@
 }
 .urban-chat__quick:disabled { opacity: .6; cursor: wait; }
 .urban-chat__message > a { display: block; margin-top: .4rem; color: inherit; }
+
+/* Keep the launcher clear of the buying controls on touch screens. */
+@media (max-width: 64rem), (pointer: coarse), (max-height: 32rem) {
+  .urban-chat { position: static; }
+  .urban-chat__launch { justify-content: center; width: 44px; min-height: 44px; padding: 0; }
+  .urban-chat__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .urban-chat__panel {
+    position: fixed;
+    z-index: 90;
+    right: max(.5rem, env(safe-area-inset-right));
+    bottom: calc(var(--chat-offset, 0px) + max(.5rem, env(safe-area-inset-bottom)));
+    width: min(24rem, calc(100% - 1rem - env(safe-area-inset-right) - env(safe-area-inset-left)));
+    height: min(30rem, calc(var(--chat-height, 100dvh) - 1rem - env(safe-area-inset-bottom) - env(safe-area-inset-top)));
+  }
+  .urban-chat__panel.is-short .urban-chat__quick { display: none; }
+  .urban-chat__panel.is-short :is(.urban-chat__header, .urban-chat__form) { padding-block: .15rem; }
+}

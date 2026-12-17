@@ -33,7 +33,7 @@ final class ChatController extends ControllerBase {
       return $this->error('No se pudo enviar el mensaje desde este sitio.', 403);
     }
     if ($request->getContentTypeFormat() !== 'json') {
-      return $this->error('El formato del mensaje debe ser JSON.', 415);
+      return $this->error('Vuelve a abrir el chat e inténtalo de nuevo.', 415);
     }
     $body = $request->getContent();
     if (strlen($body) > 8192) {
@@ -79,6 +79,13 @@ final class ChatController extends ControllerBase {
 
     $helpLinks = [];
     $context = $this->storeContext($helpLinks);
+    $asksOffer = preg_match('/\b(descuentos?|ofertas?|promos?|promocion(?:es)?|rebajas?|ahorr\w*|cupon(?:es)?|precio de lista)\b/u', $normalized);
+    if (!$asksOffer && preg_match('/\b(stock|unidades|quedan?|disponibilidad|disponibles?|hay|existencias)\b/u', $normalized)) {
+      $inventory = $this->inventoryReply($normalized, $context['catálogo']);
+      if ($inventory !== NULL) {
+        return $inventory;
+      }
+    }
     try {
       $response = $this->httpClient->post($config['endpoint'], [
         'allow_redirects' => FALSE,
@@ -159,6 +166,14 @@ final class ChatController extends ControllerBase {
       default => (string) $orderState->getLabel(),
     };
     $reply = sprintf('Pedido %s · Estado: %s.', $order->getOrderNumber(), $state);
+    if ($order->hasField('payment_gateway') && $order->get('payment_gateway')->entity?->getPluginId() === 'urbanstyle_demo') {
+      array_unshift($links, [
+        'label' => 'Ver detalle del pedido',
+        'url' => Url::fromRoute('entity.commerce_order.user_view', ['user' => $customer, 'commerce_order' => $order->id()])->toString(),
+      ]);
+      $reply .= $order->isPaid() ? ' Pago confirmado.' : ' Pago pendiente de confirmación.';
+      return $this->reply($reply, $links);
+    }
     if ($orderState->getId() !== 'canceled') {
       $reply .= $order->isPaid() ? ' Pago confirmado.' : ' Pago pendiente de confirmación.';
     }
@@ -185,7 +200,43 @@ final class ChatController extends ControllerBase {
     return $this->reply($reply, $links);
   }
 
+  /**
+   * Use the live quantities when a question identifies one published model.
+   */
+  private function inventoryReply(string $question, array $catalog): ?JsonResponse {
+    $plain = static fn (string $value) => strtr(mb_strtolower($value), ['á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u']);
+    $tokens = preg_split('/[^\p{L}\d]+/u', $question, -1, PREG_SPLIT_NO_EMPTY);
+    $matches = [];
+    foreach ($catalog as $item) {
+      $name = $plain($item['producto']);
+      $words = array_filter(explode(' ', $name), static fn ($word) => mb_strlen($word) > 2);
+      if (!empty($item['unidades_por_talla']) && (str_contains($question, $name) || count(array_intersect($words, $tokens)) >= 2)) {
+        $matches[] = $item;
+      }
+    }
+    if (count($matches) !== 1) {
+      return NULL;
+    }
+    $item = reset($matches);
+    $lines = [];
+    foreach ($item['descuentos'] as $offer) {
+      $lines[] = $offer['porcentaje'] . '% de descuento · Lista ' . $offer['precio_lista'] . ' · Final ' . $offer['precio_final'];
+    }
+    foreach ($item['precios_y_tallas'] as $amount => $sizes) {
+      $available = [];
+      foreach ($sizes as $size) {
+        $n = $item['unidades_por_talla'][$size];
+        $available[] = $size . ' (' . ($n === 0 ? 'agotada' : $n . ($n === 1 ? ' unidad' : ' unidades')) . ')';
+      }
+      $lines[] = $amount . ' · ' . implode(', ', $available);
+    }
+    return $this->reply($item['producto'] . ' · Disponibilidad por talla' . "\n" . implode("\n", $lines), [
+      ['label' => 'Ver catálogo', 'url' => Url::fromRoute('urbanstyle.catalog', [], ['fragment' => 'catalogo'])->toString()],
+    ]);
+  }
+
   private const KNOWLEDGE_LINKS = [
+    'descuentos' => ['Ver descuentos', 'urbanstyle.catalog', [], ['query' => ['categoria' => 'descuentos'], 'fragment' => 'catalogo']],
     'catalogo' => ['Ver catálogo', 'urbanstyle.catalog', [], ['fragment' => 'catalogo']],
     'compra' => ['Cómo comprar', 'urbanstyle.catalog', [], ['fragment' => 'como-comprar']],
     'carrito' => ['Abrir carrito', 'commerce_cart.page', [], []],
@@ -204,6 +255,9 @@ final class ChatController extends ControllerBase {
       ->sort('product_id')
       ->execute();
     $catalog = [];
+    $inventory = \Drupal::moduleHandler()->moduleExists('urbanstyle_stock')
+      ? \Drupal::database()->select('us_stock', 's')->fields('s', ['variation_id', 'units'])->execute()->fetchAllKeyed()
+      : NULL;
     $formatter = \Drupal::service('commerce_price.currency_formatter');
     foreach ($storage->loadMultiple($ids) as $product) {
       if (!$product->access('view', $visitor)) {
@@ -211,6 +265,8 @@ final class ChatController extends ControllerBase {
       }
 
       $prices = [];
+      $units = [];
+      $offers = [];
       foreach ($product->getVariations() as $variation) {
         $price = $variation->getPrice();
         if (!$variation->isPublished() || !$price || !$variation->access('view', $visitor)) {
@@ -219,12 +275,22 @@ final class ChatController extends ControllerBase {
         $amount = $formatter->format($price->getNumber(), $price->getCurrencyCode());
         $prices[$amount] ??= [];
         $size = $variation->hasField('attribute_talla') ? $variation->get('attribute_talla')->entity : NULL;
+        if ($offer = \Drupal\urbanstyle\Offer::details($variation)) {
+          $key = $amount . '/' . $offer['precio_lista'];
+          $offers[$key] ??= $offer + ['precio_final' => $amount, 'tallas' => []];
+          if ($size) {
+            $offers[$key]['tallas'][] = $size->label();
+          }
+        }
         if ($size) {
           $prices[$amount][] = $size->label();
+          if ($inventory !== NULL) {
+            $units[$size->label()] = (int) ($inventory[$variation->id()] ?? 0);
+          }
         }
       }
       if ($prices) {
-        $catalog[] = ['producto' => $product->label(), 'categoría' => $product->get('field_us_category')->value, 'precios_y_tallas' => $prices];
+        $catalog[] = ['producto' => $product->label(), 'categoría' => $product->get('field_us_category')->value, 'precios_y_tallas' => $prices, 'unidades_por_talla' => $units, 'descuentos' => array_values($offers)];
       }
     }
 
@@ -239,13 +305,27 @@ final class ChatController extends ControllerBase {
 
     $paymentMethods = [];
     foreach ($this->entityTypeManager()->getStorage('commerce_payment_gateway')->loadMultiple() as $gateway) {
-      if ($gateway->status() && ($gateway->getPluginId() === 'manual' || $gateway->getPlugin()->getMode() === 'live')) {
+      if ($gateway->status() && (in_array($gateway->getPluginId(), ['manual', 'urbanstyle_demo'], TRUE) || $gateway->getPlugin()->getMode() === 'live')) {
         $paymentMethods[] = (string) $gateway->label();
       }
     }
 
+    $promotions = [];
+    $discountedCount = 0;
+    foreach ($catalog as $item) {
+      if ($item['descuentos']) {
+        $discountedCount++;
+      }
+      foreach ($item['descuentos'] as $offer) {
+        $promotions[] = sprintf('%s (%s) · lista %s · %s%% · final %s · ahorro %s',
+          $item['producto'], implode(', ', $offer['tallas']), $offer['precio_lista'],
+          $offer['porcentaje'], $offer['precio_final'], $offer['ahorro']);
+      }
+    }
+    $rules = 'Los precios por talla ya incluyen la rebaja automática sin cupón. Usa solo los descuentos del catálogo actual, incluso si la conversación menciona otros. No vuelvas a descontar el porcentaje. Una lista de descuentos vacía indica precio regular.';
     $sources = [
-      ['id' => 'catalogo', 'title' => 'Catálogo y tallas', 'terms' => 'ropa zapatos zapatillas casaca talla tallas color colores productos precio precios stock disponibilidad', 'text' => 'Las tallas y precios visibles se consultan en el catálogo. La disponibilidad de stock se confirma por separado.'],
+      ['id' => 'descuentos', 'title' => 'Descuentos y ofertas', 'terms' => 'descuento descuentos oferta ofertas promociones rebajas ahorro cupón precio de lista precio final', 'text' => $rules . "\n" . ($promotions ? implode("\n", $promotions) : 'No hay descuentos vigentes.')],
+      ['id' => 'catalogo', 'title' => 'Catálogo y tallas', 'terms' => 'ropa zapatos zapatillas casaca talla tallas color colores productos precio precios stock disponibilidad', 'text' => 'Solo vendemos ropa y calzado para hombre. No ofrecemos productos de mujer, infantiles ni unisex. Consulta las tallas y precios del catálogo actual. Consulta las unidades por talla en cada ficha.'],
       ['id' => 'compra', 'title' => 'Compra y medios de pago', 'terms' => 'comprar compra pagar pago yape plin transferencia tarjeta cobro', 'text' => 'Elige tu talla, añade el producto al carrito, indica cómo deseas recibirlo y selecciona un medio de pago habilitado en el proceso de compra.'],
       ['id' => 'carrito', 'title' => 'Tarifas de entrega y recojo', 'terms' => 'envio entrega domicilio despacho recojo recoger retiro retirar tarifa tarifas cuesta costo delivery', 'text' => 'Tarifas base configuradas: ' . implode(', ', $shippingMethods) . '. El importe aplicable al pedido se confirma al comprar.'],
     ];
@@ -273,9 +353,12 @@ final class ChatController extends ControllerBase {
 
     return [
       'tienda' => 'UrbanStyle',
-      'estado' => 'Los precios y tallas que figuran en el catálogo son referenciales. El stock, los pagos y las entregas se confirman por separado.',
+      'estado' => 'Tienda de ropa y calzado para hombre. Consulta el inventario por talla. Los métodos manuales requieren confirmación. No solicites datos bancarios ni códigos de pago.',
       'opciones_de_pago' => $paymentMethods,
       'fuentes' => $sources,
+      'total_productos' => count($catalog),
+      'productos_con_descuento' => $discountedCount,
+      'reglas_de_descuento' => $rules,
       'catálogo' => $catalog,
     ];
   }

@@ -1,0 +1,23 @@
+urbanstyle_stock.manage:
+  path: /admin/commerce/inventario
+  defaults:
+    _form: '\Drupal\urbanstyle_stock\Form\StockForm'
+    _title: Inventario por producto y talla
+  requirements:
+    _permission: 'update any default commerce_product'
+  options:
+    no_cache: true
+
+urbanstyle_stock.returns:
+  path: /admin/commerce/orders/{commerce_order}/devoluciones
+  defaults:
+    _form: '\Drupal\urbanstyle_stock\Form\ReturnForm'
+    _title: Devoluciones y reembolsos
+  requirements:
+    _permission: 'administer commerce_payment'
+    _entity_access: 'commerce_order.view'
+  options:
+    parameters:
+      commerce_order:
+        type: entity:commerce_order
+    no_cache: true

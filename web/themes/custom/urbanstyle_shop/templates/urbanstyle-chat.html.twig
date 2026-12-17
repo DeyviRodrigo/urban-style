@@ -1,7 +1,7 @@
 {{ attach_library('urbanstyle/chat') }}
 <div class="urban-chat" data-urbanstyle-chat data-endpoint="{{ path('urbanstyle.chat') }}" data-token-endpoint="{{ path('system.csrftoken') }}">
   <button class="urban-chat__launch" type="button" aria-controls="urbanstyle-chat-panel" aria-expanded="false">
-    <span class="urban-chat__icon" aria-hidden="true"></span> Chat de ayuda
+    <span class="urban-chat__icon" aria-hidden="true"></span> <span class="urban-chat__label">Chat de ayuda</span>
   </button>
   <section id="urbanstyle-chat-panel" class="urban-chat__panel" aria-labelledby="urbanstyle-chat-title" hidden>
     <div class="urban-chat__header">

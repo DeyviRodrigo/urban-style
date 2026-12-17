@@ -9,10 +9,13 @@
     <div class="product-detail__content">
       {{ product.field_us_category }}
       <h1>{{ product_entity.label }}</h1>
+      {% if offer %}
+        <p class="sale-detail"><span class="sale-tag">−{{ offer.porcentaje }}%</span> Lista <del>{{ offer.precio_lista }}</del> · Ahorras {{ offer.ahorro }}</p>
+      {% endif %}
       <div class="detail-price">{{ product.variation_price }}</div>
       {{ product.body }}
       <div class="product-buy">{{ product.variations }}</div>
-      <p class="detail-note">Consulta la disponibilidad de la talla elegida.</p>
+      <p class="detail-note">¿Tienes dudas sobre tu talla? <a href="{{ path('urbanstyle.catalog', {}, {'fragment': 'tallas'}) }}">Guía de tallas</a> · <a href="{{ path('urbanstyle.catalog', {}, {'fragment': 'cambios'}) }}">Cambios</a></p>
     </div>
   </div>
 </article>

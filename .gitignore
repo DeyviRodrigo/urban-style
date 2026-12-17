@@ -13,6 +13,8 @@
 *.key
 *.sql
 *.sql.*
+*.tar
+*.tgz
 *.tar.gz
 *.zip
 *.bak

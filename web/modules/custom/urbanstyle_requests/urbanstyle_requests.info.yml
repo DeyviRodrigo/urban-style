@@ -1,0 +1,7 @@
+name: UrbanStyle Solicitudes
+type: module
+core_version_requirement: ^11
+package: UrbanStyle
+dependencies:
+  - urbanstyle_stock:urbanstyle_stock
+  - drupal:views

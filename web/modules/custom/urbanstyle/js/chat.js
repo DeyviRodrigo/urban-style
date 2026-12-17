@@ -32,14 +32,29 @@
           return message;
         }
 
+        // Mobile keyboards can shrink the visual viewport without resizing the page.
+        const viewport = window.visualViewport;
+        function fitPanel() {
+          const height = viewport?.height ?? window.innerHeight;
+          const offset = window.innerHeight - height - (viewport?.offsetTop ?? 0);
+          panel.style.setProperty('--chat-height', height + 'px');
+          panel.style.setProperty('--chat-offset', Math.max(0, offset) + 'px');
+          panel.classList.toggle('is-short', height < 350);
+        }
+
         function setOpen(open) {
           panel.hidden = !open;
           launch.setAttribute('aria-expanded', String(open));
           if (open) {
+            fitPanel();
+            viewport?.addEventListener('resize', fitPanel);
+            viewport?.addEventListener('scroll', fitPanel);
             messages.scrollTop = messages.scrollHeight;
             input.focus();
           }
           else {
+            viewport?.removeEventListener('resize', fitPanel);
+            viewport?.removeEventListener('scroll', fitPanel);
             launch.focus();
           }
         }

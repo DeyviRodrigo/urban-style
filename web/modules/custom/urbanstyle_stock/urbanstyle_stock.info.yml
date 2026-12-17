@@ -1,0 +1,8 @@
+name: UrbanStyle Inventario
+type: module
+core_version_requirement: ^11
+package: UrbanStyle
+dependencies:
+  - commerce:commerce_payment
+  - commerce:commerce_product
+  - commerce:commerce_cart

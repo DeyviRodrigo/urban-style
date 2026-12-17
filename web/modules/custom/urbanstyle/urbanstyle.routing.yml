@@ -2,7 +2,7 @@ urbanstyle.catalog:
   path: /tienda
   defaults:
     _controller: '\Drupal\urbanstyle\Controller\CatalogController::show'
-    _title: 'Ropa y zapatillas'
+    _title: 'Ropa y calzado para hombre'
   requirements:
     _permission: 'access content'
 

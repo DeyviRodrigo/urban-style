@@ -1,0 +1,3 @@
+commerce_payment.commerce_payment_gateway.plugin.urbanstyle_demo:
+  type: commerce_payment.commerce_payment_gateway.plugin.manual
+  label: 'Pago simulado'

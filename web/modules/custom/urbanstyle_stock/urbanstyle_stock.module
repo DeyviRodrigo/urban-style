@@ -1,0 +1,83 @@
+<?php
+
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Url;
+use Drupal\urbanstyle_stock\Stock;
+
+function urbanstyle_stock_commerce_product_variation_insert($variation): void {
+  \Drupal::database()->insert('us_stock')->fields(['variation_id' => $variation->id(), 'units' => 0])->execute();
+}
+
+function urbanstyle_stock_commerce_product_variation_delete($variation): void {
+  \Drupal::database()->delete('us_stock')->condition('variation_id', $variation->id())->execute();
+}
+
+function urbanstyle_stock_commerce_payment_presave($payment): void {
+  Stock::confirm($payment);
+  \Drupal\urbanstyle_stock\Restock::onRefund($payment);
+}
+
+function urbanstyle_stock_commerce_payment_gateway_info_alter(array &$definitions): void {
+  foreach (['manual', 'urbanstyle_demo'] as $plugin) {
+    if (isset($definitions[$plugin])) {
+      $definitions[$plugin]['forms']['refund-payment'] = \Drupal\urbanstyle_stock\Form\RefundForm::class;
+    }
+  }
+}
+
+function urbanstyle_stock_preprocess_urbanstyle_panel(array &$variables): void {
+  $url = Url::fromRoute('urbanstyle_stock.manage');
+  if ($url->access()) {
+    array_splice($variables['cards'], 1, 0, [[
+      'title' => 'Inventario', 'description' => 'Consulta y ajusta las unidades por producto y talla.', 'url' => $url->toString(),
+    ]]);
+  }
+}
+
+function urbanstyle_stock_form_commerce_order_item_add_to_cart_form_alter(array &$form, FormStateInterface $state): void {
+  $product = $state->getFormObject()->getEntity()->getPurchasedEntity()?->getProduct();
+  if (!$product) {
+    return;
+  }
+  $labels = [];
+  $tags = [];
+  foreach ($product->getVariations() as $v) {
+    if (!$v->isPublished() || !$v->access('view')) {
+      continue;
+    }
+    $size = $v->hasField('attribute_talla') ? $v->get('attribute_talla')->entity?->label() : NULL;
+    $n = Stock::units($v->id());
+    $labels[] = ($size ?: $v->getSku()) . ' · ' . ($n ? $n . ' uds.' : 'Agotado');
+    $tags[] = 'us_stock:' . $v->id();
+  }
+  if ($labels) {
+    $form['us_stock'] = [
+      '#type' => 'container', '#weight' => 99,
+      '#attributes' => ['class' => ['us-stock']],
+      '#attached' => ['library' => ['urbanstyle_stock/availability']],
+      '#cache' => ['tags' => $tags],
+      'title' => ['#markup' => '<strong>Stock por talla</strong>'],
+      'sizes' => array_map(fn($text) => ['#plain_text' => $text, '#prefix' => '<span>', '#suffix' => '</span>'], $labels),
+    ];
+    $form['#cache']['tags'] = array_merge($form['#cache']['tags'] ?? [], $tags);
+  }
+}
+
+function urbanstyle_stock_form_commerce_checkout_flow_alter(array &$form, FormStateInterface $state): void {
+  if (in_array($form['#step_id'] ?? '', ['order_information', 'review'], TRUE)) {
+    $form['#validate'][] = 'urbanstyle_stock_validate';
+  }
+}
+
+function urbanstyle_stock_validate(array &$form, FormStateInterface $state): void {
+  $order = $state->getFormObject()->getOrder();
+  foreach (Stock::quantities($order) as $vid => $qty) {
+    $n = Stock::units($vid);
+    if ($qty > $n) {
+      $v = \Drupal::entityTypeManager()->getStorage('commerce_product_variation')->load($vid);
+      $state->setErrorByName('', t('@item tiene @n unidades. Ajusta la cantidad en tu carrito.', [
+        '@item' => $v->label(), '@n' => $n,
+      ]));
+    }
+  }
+}

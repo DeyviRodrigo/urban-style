@@ -1,0 +1,5 @@
+urbanstyle_stock.returns:
+  title: Devoluciones
+  route_name: urbanstyle_stock.returns
+  base_route: entity.commerce_order.canonical
+  weight: 12

@@ -1,0 +1,36 @@
+<?php
+
+function urbanstyle_stock_schema(): array {
+  $int = ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE];
+  return [
+    'us_stock' => [
+      'fields' => ['variation_id' => $int, 'units' => $int],
+      'primary key' => ['variation_id'],
+    ],
+    'us_stock_sale' => [
+      'fields' => [
+        'order_id' => $int, 'variation_id' => $int, 'units' => $int, 'created' => $int,
+        'returned' => $int + ['default' => 0],
+        'refunded' => $int + ['default' => 0],
+      ],
+      'primary key' => ['order_id', 'variation_id'],
+    ],
+  ];
+}
+
+/** Añade cantidades acumuladas sin alterar las ventas existentes. */
+function urbanstyle_stock_update_11001(): void {
+  $schema = \Drupal::database()->schema();
+  foreach (['returned', 'refunded'] as $field) {
+    if (!$schema->fieldExists('us_stock_sale', $field)) {
+      $schema->addField('us_stock_sale', $field, urbanstyle_stock_schema()['us_stock_sale']['fields'][$field]);
+    }
+  }
+}
+
+function urbanstyle_stock_install(): void {
+  $db = \Drupal::database();
+  foreach ($db->select('commerce_product_variation', 'v')->fields('v', ['variation_id'])->execute()->fetchCol() as $id) {
+    $db->insert('us_stock')->fields(['variation_id' => $id, 'units' => 8 + ($id * 7 % 13)])->execute();
+  }
+}

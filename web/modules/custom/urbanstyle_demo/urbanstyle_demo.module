@@ -1,0 +1,60 @@
+<?php
+
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\urbanstyle_demo\Plugin\Commerce\PaymentGateway\Simulator;
+
+function urbanstyle_demo_theme(): array {
+  return ['urbanstyle_demo' => ['variables' => [
+    'method' => '', 'amount' => '', 'reference' => '',
+  ]]];
+}
+
+function urbanstyle_demo_form_commerce_checkout_flow_alter(array &$form, FormStateInterface $state): void {
+  $step = $form['#step_id'] ?? '';
+  if (!in_array($step, ['review', 'complete'], TRUE)) {
+    return;
+  }
+  $order = $state->getFormObject()->getOrder();
+  $gateway = $order->get('payment_gateway')->entity;
+  if (!$gateway || $gateway->getPluginId() !== 'urbanstyle_demo') {
+    return;
+  }
+  if ($step === 'complete') {
+    if ($order->isPaid() && isset($form['completion_message']['message'])) {
+      $form['completion_message']['message']['#message'] = [
+        '#markup' => t('Recibimos tu pedido @number. Puedes consultar el detalle en Mis pedidos.', [
+          '@number' => $order->getOrderNumber(),
+        ]),
+      ];
+    }
+    return;
+  }
+  if (!$order->getBalance()?->isPositive()) {
+    return;
+  }
+  $balance = $order->getBalance();
+  $form['demo'] = [
+    '#theme' => 'urbanstyle_demo',
+    '#method' => $gateway->id(),
+    '#amount' => \Drupal::service('commerce_price.currency_formatter')->format($balance->getNumber(), $balance->getCurrencyCode()),
+    '#reference' => str_replace('DEMO-', 'US-', Simulator::reference($order->uuid())),
+    '#attached' => ['library' => ['urbanstyle_demo/pay']],
+    '#weight' => 80,
+  ];
+  $form['demo_accept'] = [
+    '#type' => 'checkbox',
+    '#title' => t('He revisado los datos de mi pedido.'),
+    '#required' => TRUE,
+    '#weight' => 81,
+  ];
+  $form['actions']['next']['#value'] = t('Confirmar pedido');
+  array_unshift($form['actions']['next']['#submit'], 'urbanstyle_demo_confirm');
+}
+
+function urbanstyle_demo_confirm(array &$form, FormStateInterface $state): void {
+  $order = $state->getFormObject()->getOrder();
+  $order->setData('demo_confirmation', [
+    $order->get('payment_gateway')->target_id,
+    Simulator::reference($order->uuid()),
+  ]);
+}

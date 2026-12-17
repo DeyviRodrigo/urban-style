@@ -1,0 +1,20 @@
+<?php
+
+function urbanstyle_requests_schema(): array {
+  $int = ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE];
+  $text = ['type' => 'text', 'not null' => TRUE];
+  $key = ['type' => 'varchar', 'length' => 20, 'not null' => TRUE];
+  return [
+    'us_request' => [
+      'fields' => [
+        'id' => ['type' => 'serial'] + $int,
+        'order_id' => $int, 'uid' => $int, 'kind' => $key, 'status' => $key,
+        'items' => $text, 'reason' => $text, 'reply' => $text,
+        'created' => $int, 'decided' => $int, 'reviewer' => $int,
+        'amount' => ['type' => 'varchar', 'length' => 60, 'not null' => TRUE],
+      ],
+      'primary key' => ['id'],
+      'indexes' => ['by_order' => ['order_id', 'status'], 'queue' => ['status', 'id']],
+    ],
+  ];
+}

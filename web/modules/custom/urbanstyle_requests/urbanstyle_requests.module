@@ -1,0 +1,43 @@
+<?php
+
+use Drupal\Core\Url;
+use Drupal\urbanstyle_requests\Cases;
+
+function urbanstyle_requests_preprocess_urbanstyle_panel(array &$variables): void {
+  $url = Url::fromRoute('urbanstyle_requests.list');
+  if ($url->access()) {
+    array_unshift($variables['cards'], [
+      'title' => 'Solicitudes de clientes', 'description' => 'Aprobar o rechazar devoluciones y reembolsos.',
+      'url' => $url->toString(),
+    ]);
+  }
+}
+
+function urbanstyle_requests_preprocess_views_view_table(array &$variables): void {
+  $view = $variables['view'];
+  if ($view->id() !== 'commerce_user_orders') {
+    return;
+  }
+  foreach ($view->result as $index => $row) {
+    $order = $row->_entity;
+    if (!$order || !Cases::owner($order, \Drupal::currentUser())->isAllowed()) {
+      continue;
+    }
+    $link = Cases::link($order);
+    $variables['rows'][$index]['columns']['state']['content'][] = [
+      'separator' => ['#markup' => '<br>'], 'field_output' => $link,
+    ];
+  }
+}
+
+function urbanstyle_requests_preprocess_page(array &$variables): void {
+  $route = \Drupal::routeMatch();
+  if ($route->getRouteName() === 'entity.commerce_order.user_view') {
+    $order = $route->getParameter('commerce_order');
+    if (Cases::owner($order, \Drupal::currentUser())->isAllowed()) {
+      $variables['page']['content']['requests'] = Cases::link($order) + [
+        '#prefix' => '<p>', '#suffix' => '</p>', '#weight' => -100,
+      ];
+    }
+  }
+}

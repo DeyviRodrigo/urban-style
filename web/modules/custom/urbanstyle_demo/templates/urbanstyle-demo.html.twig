@@ -1,0 +1,19 @@
+<section class="us-demo" aria-label="Resumen de pago">
+  <header>
+    <div>
+      <small>URBANSTYLE · RESUMEN DE PAGO</small>
+      <h2>{{ method == 'demo_tarjeta' ? 'Tarjeta' : (method == 'demo_yape' ? 'Yape' : 'Depósito') }}</h2>
+    </div>
+    <strong>{{ amount }}</strong>
+  </header>
+  <div class="us-demo-grid">
+    {% if method == 'demo_tarjeta' %}
+      <div>Tarjeta<b>•••• •••• •••• 4826</b></div>
+    {% elseif method == 'demo_yape' %}
+      <div>Celular vinculado<b>9•• ••• 284</b></div>
+    {% else %}
+      <div>Beneficiario<b>UrbanStyle</b></div>
+    {% endif %}
+  </div>
+  <footer>Referencia · {{ reference }}</footer>
+</section>
